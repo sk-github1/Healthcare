@@ -1,0 +1,13 @@
+{
+  "channels": [
+    {
+      "name": "Device to FHIR and Report",
+      "source": { "type": "http", "url": "/ingest" },
+      "transform": "// JavaScript or template to map HL7 -> FHIR JSON",
+      "destinations": [
+        { "type": "http", "url": "http://localhost:8080/report", "description": "Report microservice" },
+        { "type": "http", "url": "http://hapi-fhir.internal/Bundle", "description": "FHIR server" }
+      ]
+    }
+  ]
+}

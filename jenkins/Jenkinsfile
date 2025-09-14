@@ -1,0 +1,16 @@
+pipeline {
+  agent any
+  environment { TF_DIR = 'infra' }
+  stages {
+    stage('Checkout') { steps { checkout scm } }
+    stage('Terraform Init') { steps { dir(TF_DIR) { sh 'terraform init -input=false' } } }
+    stage('Terraform Plan') { steps { dir(TF_DIR) { sh 'terraform plan -out=tfplan -input=false' } } }
+    stage('Terraform Apply') { steps { dir(TF_DIR) { sh 'terraform apply -auto-approve tfplan' } } }
+    stage('Post Provision') {
+      steps {
+        sh './scripts/deploy_postprovision.sh'
+      }
+    }
+  }
+  post { always { archiveArtifacts artifacts: 'infra/terraform.tfstate', allowEmptyArchive: true } }
+}
